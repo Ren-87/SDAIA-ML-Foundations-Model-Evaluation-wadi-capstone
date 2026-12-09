@@ -168,3 +168,25 @@ joined_channel   walk_in 1793        363   0.364           7.153       0.369    
    gradient_boosting logistic_regression        -0.622  -1.127   -0.128       -622.407         2.0                        لا نتبنّى
 logistic_interaction logistic_regression         0.060  -0.079    0.202         60.233         2.0                      لا فرق مؤكد
  logistic_regression     rule_low_visits         1.968   1.216    2.723       1967.608         2.0 فرق حقيقي لكن أقل من الحد الأدنى
+2026-12-09 23:33:07,206 | 06_final_test | Final train rows=8787 (2025-01..2026-01) | TEST rows=2533 (2026-03..2026-06)
+2026-12-09 23:33:07,207 | 06_final_test | Frozen policy: logistic regression (C=0.1), top 20% per month, p >= 0.1667
+2026-12-09 23:33:07,350 | 06_final_test | 
+TEST RESULTS
+              model    n  calls  coverage  precision  recall  net_saving_sar  saving_per_1000    AP   AUC
+logistic_regression 2533    505     0.199      0.576   0.385         31025.0        12248.322 0.549 0.756
+    rule_low_visits 2533    505     0.199      0.501   0.335         25325.0         9998.026   NaN 0.717
+          no_action 2533      0     0.000        NaN   0.000             0.0            0.000   NaN 0.500
+2026-12-09 23:33:07,352 | 06_final_test | Test base rate=0.298 | Brier=0.1804 | mean predicted=0.225
+2026-12-09 23:33:07,418 | 06_final_test | Test: logistic minus rule = 2.250 SAR/row (95% CI 0.851 to 3.666); predefined min effect = 2.00
+2026-12-09 23:33:07,425 | 06_final_test | 
+TEST SLICES
+         slice     value   n  positives  rate  mean_p  recall  precision  saving_per_row
+          plan    annual 629        195 0.310   0.236   0.379      0.565          12.440
+          plan   monthly 598        183 0.306   0.166   0.175      0.542           5.560
+          plan quarterly 664        147 0.221   0.173   0.299      0.579           7.078
+          plan   student 642        230 0.358   0.322   0.613      0.590          23.637
+joined_channel       app 617        184 0.298   0.250   0.418      0.546          13.006
+joined_channel corporate 590        115 0.195   0.144   0.148      0.486           2.839
+joined_channel  referral 670        253 0.378   0.298   0.557      0.613          22.985
+joined_channel   walk_in 656        203 0.309   0.199   0.276      0.566           9.032
+2026-12-09 23:33:07,425 | 06_final_test | Test block opened once. Do not tune anything after this point.
