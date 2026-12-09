@@ -12,10 +12,10 @@ np.random.seed(cfg["seed"])
 
 df = utils.load_data(cfg)
 dev, test = utils.split_dev_test(df, cfg)
-folds = utils.temporal_folds(dev, cfg["split"]["n_folds"])
+folds = utils.temporal_folds(dev, cfg["split"]["n_folds"], cfg["split"]["gap_months"])
 costs = cfg["costs"]
 
-# ---------- الصياغة ----------
+# ----------س الصياغة ----------
 log.info("=== FRAMING ===")
 log.info("Decision: أي أعضاء تنتهي عضويتهم الشهر القادم نتصل بهم (محدود بـ %.0f%% منهم).", costs["capacity"] * 100)
 log.info("Target: %s | Unit: عضوية واحدة (member_id + period_end) | Moment: بداية الشهر السابق لـ period_end",

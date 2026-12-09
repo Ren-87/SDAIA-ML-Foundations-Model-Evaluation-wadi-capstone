@@ -30,7 +30,7 @@ def get_logger(name, log_file="run.log"):
 
 def load_data(cfg):
     df = pd.read_csv(ROOT / cfg["data_path"], parse_dates=[cfg["time_col"]])
-    df["month"] = df[cfg["time_col"]].dt.to_period("M")
+    df["month"] = df[cfg["time_col"]].dt.strftime("%Y-%m")
     return df.sort_values(cfg["time_col"]).reset_index(drop=True)
 
 
@@ -41,14 +41,17 @@ def split_dev_test(df, cfg):
     return df[df[t] < cut].copy(), df[df[t] >= cut].copy()
 
 
-def temporal_folds(dev, n_folds):
-    """Expanding window: نقسم أشهر Dev إلى n_folds+1 كتل متتالية.
-    fold k يتدرب على الكتل 0..k ويتحقق على الكتلة k+1. لا يتقاطع الزمن أبدًا."""
+def temporal_folds(dev, n_folds, gap_months=0):
+    """Expanding window مع فجوة: نقسم أشهر Dev إلى n_folds+1 كتل متتالية.
+    fold k يتدرب على الكتل 0..k ويتحقق على الكتلة k+1، بعد حذف آخر gap_months شهر من التدريب
+    (لأن نتائج الشهر السابق للتحقق لم تكن معروفة لحظة التنبؤ)."""
     months = np.array(sorted(dev["month"].unique()))
     chunks = np.array_split(months, n_folds + 1)
     folds = []
     for k in range(n_folds):
         tr_m = np.concatenate(chunks[: k + 1])
+        if gap_months:
+            tr_m = tr_m[:-gap_months]
         va_m = chunks[k + 1]
         tr = np.where(dev["month"].isin(tr_m))[0]
         va = np.where(dev["month"].isin(va_m))[0]
@@ -99,3 +102,33 @@ def decision_metrics(y, selected, costs):
         "net_saving_sar": saving,
         "saving_per_1000": saving / n * 1000,
     }
+
+
+# ---------- النماذج ----------
+def build_pipeline(kind, df_features, cfg):
+    """imputation + encoding (+ scaling للخطي). كل شيء يُتعلَّم من التدريب فقط عند .fit()"""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+    num = df_features.select_dtypes(include="number").columns.tolist()
+    cat = [c for c in df_features.columns if c not in num]
+    num_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    if kind == "linear":
+        num_steps.append(("scale", StandardScaler()))
+    prep = ColumnTransformer([
+        ("num", Pipeline(num_steps), num),
+        ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
+                          ("encode", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), cat),
+    ])
+    m = cfg["models"]
+    if kind == "linear":
+        model = LogisticRegression(C=m["logreg_C"], max_iter=1000, random_state=cfg["seed"])
+    else:
+        model = HistGradientBoostingClassifier(max_iter=m["gb_max_iter"], max_leaf_nodes=m["gb_max_leaf_nodes"],
+                                               l2_regularization=m["gb_l2"], early_stopping=False,
+                                               random_state=cfg["seed"])
+    return Pipeline([("prep", prep), ("model", model)])

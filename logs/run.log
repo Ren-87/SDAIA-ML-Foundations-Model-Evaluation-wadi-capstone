@@ -28,3 +28,33 @@ baseline
 no_action                       0.000                0.000             NaN        0.000            0.0
 rule_low_visits              8277.217             1437.513           0.443        0.389            0.2
 rule_visit_drop              4503.469             1156.947           0.317        0.278            0.2
+2026-12-09 13:10:37,327 | 02_leakage | === 1) Single-column AUC (dev only) ===
+2026-12-09 13:10:37,405 | 02_leakage | 
+           column   auc  strength
+exit_survey_score 1.000     1.000
+member_lapse_rate 0.868     0.868
+  visits_last_30d 0.288     0.712
+              age 0.602     0.602
+    tenure_months 0.433     0.567
+  visits_prev_30d 0.447     0.553
+   complaints_90d 0.490     0.510
+        price_sar 0.504     0.504
+2026-12-09 13:10:37,409 | 02_leakage | === 2) exit_survey_score vs lapsed ===
+2026-12-09 13:10:37,412 | 02_leakage | 
+exit_survey_score     0    1    2    3    4    5
+lapsed                                          
+0                  7351    0    0    0    0    0
+1                     0  435  409  404  435  433
+2026-12-09 13:10:37,412 | 02_leakage | الاستنتاج: 0 يظهر فقط عند من جدّد، و1..5 فقط عند من ألغى => يُملأ بعد الإلغاء (غير متاح وقت التنبؤ).
+2026-12-09 13:10:37,412 | 02_leakage | === 3) member_lapse_rate ===
+2026-12-09 13:10:37,419 | 02_leakage | أعضاء لهم صف واحد في Dev: 824 | النسبة = تسمية الصف نفسه في 89.1% منهم
+2026-12-09 13:10:37,421 | 02_leakage | تطابق مع متوسط إلغاء العضو داخل Dev (يشمل الصف الحالي): 53.2%
+2026-12-09 13:10:37,431 | 02_leakage | تشخيص: التطابق مع متوسط إلغاء العضو عبر كل الصفوف (حاضر + مستقبل): 100.0%
+2026-12-09 13:10:37,447 | 02_leakage | AUC للعمود كما هو: 0.868 | AUC للنسخة المشروعة (الماضي فقط، لمن له تاريخ=71% من الصفوف): 0.607
+2026-12-09 13:10:37,447 | 02_leakage | === 4) AUC قبل وبعد الإزالة (انحدار لوجستي، نفس folds) ===
+2026-12-09 13:10:41,009 | 02_leakage | 
+                   stage  mean_auc  std_auc  change_vs_prev
+         both leaks kept    0.9998   0.0003             NaN
+remove exit_survey_score    0.9122   0.0051         -0.0877
+     remove both (clean)    0.7754   0.0127         -0.1367
+2026-12-09 13:10:41,314 | 02_leakage | Saved figures/leakage_audit.png. القرار: نستبعد ['exit_survey_score', 'member_lapse_rate'] من كل ما بعد هذه المرحلة.

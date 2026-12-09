@@ -9,6 +9,7 @@ id_col: member_id
 drop_cols:
   - row_id
   - member_id
+  - age            # تقليل البيانات (بند الاستخدام المسؤول)
 # تسرّب (يُشرح في 02_leakage_audit.py)
 leakage_cols:
   - exit_survey_score
@@ -17,6 +18,7 @@ leakage_cols:
 split:
   test_start: "2026-03-01"   # كل ما قبله = Dev (تدريب + تحقق)، وما بعده = Test (يُفتح مرة واحدة)
   n_folds: 5                 # تحقق زمني متدرّج (expanding window)
+  gap_months: 1              # فجوة بين التدريب والتحقق: نتائج الشهر السابق لم تُعرف وقت التنبؤ
 
 costs:
   call: 25
@@ -25,4 +27,10 @@ costs:
   capacity: 0.20             # نسبة العضويات المنتهية الشهر اللي نقدر نتصل بها
 
 # يُحدَّد قبل أي تجربة (بند المقارنة مع فاصل الثقة)
-min_worthwhile_effect_sar_per_1000: 500
+min_worthwhile_effect_sar_per_1000: 2000   # = 2 ريال لكل عضوية
+
+models:
+  logreg_C: 0.1              # تنظيم L2 قوي نسبيًا
+  gb_max_iter: 120
+  gb_max_leaf_nodes: 15
+  gb_l2: 2.0
