@@ -1,0 +1,5 @@
+model,AP_mean,AP_std,AUC_mean,AUC_std,Brier_mean,saving_per_1000_mean,saving_per_1000_std
+logistic_regression,0.5131,0.0283,0.7754,0.0127,0.1447,10236.4377,1337.1411
+gradient_boosting,0.4747,0.0466,0.7518,0.0263,0.1517,9626.4046,1305.493
+rule_low_visits,0.3956,0.0435,0.7165,0.0161,,8277.2166,1437.513
+no_action,0.2273,0.0224,0.5,0.0,,0.0,0.0

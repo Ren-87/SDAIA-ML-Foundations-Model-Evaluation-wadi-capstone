@@ -66,8 +66,9 @@ def feature_cols(df, cfg, extra_drop=()):
 
 
 # ---------- التكلفة ----------
-def select_top_capacity(scores, groups, capacity):
-    """يختار أعلى capacity من كل شهر (القيد التشغيلي: 20% من العضويات المنتهية)."""
+def select_top_capacity(scores, groups, capacity, min_score=None):
+    """يختار أعلى capacity من كل شهر (القيد التشغيلي: 20% من العضويات المنتهية).
+    إذا أُعطي min_score لا يُختار إلا من درجته >= min_score (عتبة اقتصادية)."""
     s = pd.Series(np.asarray(scores), index=range(len(scores)))
     g = pd.Series(np.asarray(groups), index=s.index)
     sel = np.zeros(len(s), dtype=bool)
@@ -75,6 +76,8 @@ def select_top_capacity(scores, groups, capacity):
         k = int(np.floor(capacity * len(idx)))
         if k > 0:
             top = s.loc[idx].sort_values(ascending=False, kind="mergesort").index[:k]
+            if min_score is not None:
+                top = [i for i in top if s.loc[i] >= min_score]
             sel[list(top)] = True
     return sel
 
