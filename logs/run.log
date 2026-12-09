@@ -190,3 +190,195 @@ joined_channel corporate 590        115 0.195   0.144   0.148      0.486        
 joined_channel  referral 670        253 0.378   0.298   0.557      0.613          22.985
 joined_channel   walk_in 656        203 0.309   0.199   0.276      0.566           9.032
 2026-12-09 23:33:07,425 | 06_final_test | Test block opened once. Do not tune anything after this point.
+2026-12-09 23:47:59,633 | 01_framing | === FRAMING ===
+2026-12-09 23:47:59,633 | 01_framing | Decision: أي أعضاء تنتهي عضويتهم الشهر القادم نتصل بهم (محدود بـ 20% منهم).
+2026-12-09 23:47:59,633 | 01_framing | Target: lapsed | Unit: عضوية واحدة (member_id + period_end) | Moment: بداية الشهر السابق لـ period_end
+2026-12-09 23:47:59,633 | 01_framing | Excluded: ids=['row_id', 'member_id', 'age'], leakage=['exit_survey_score', 'member_lapse_rate']
+2026-12-09 23:47:59,633 | 01_framing | Rows total=12000 dev=9467 test=2533 (test لم يُفتح)
+2026-12-09 23:47:59,633 | 01_framing | Break-even prob = call/(success*lapse) = 0.167
+2026-12-09 23:47:59,671 | 01_framing | 
+       baseline  fold       val_months    n  base_rate  calls  precision  net_saving_sar  saving_per_1000
+      no_action     0 2025-04..2025-06 2058      0.218      0        NaN             0.0            0.000
+      no_action     1 2025-07..2025-08 1292      0.204      0        NaN             0.0            0.000
+      no_action     2 2025-09..2025-10 1344      0.214      0        NaN             0.0            0.000
+      no_action     3 2025-11..2025-12 1367      0.244      0        NaN             0.0            0.000
+      no_action     4 2026-01..2026-02 1410      0.257      0        NaN             0.0            0.000
+rule_low_visits     0 2025-04..2025-06 2058      0.218    410      0.400         14350.0         6972.789
+rule_low_visits     1 2025-07..2025-08 1292      0.204    258      0.403          9150.0         7082.043
+rule_low_visits     2 2025-09..2025-10 1344      0.214    268      0.429         10550.0         7849.702
+rule_low_visits     3 2025-11..2025-12 1367      0.244    273      0.473         12525.0         9162.399
+rule_low_visits     4 2026-01..2026-02 1410      0.257    282      0.511         14550.0        10319.149
+rule_visit_drop     0 2025-04..2025-06 2058      0.218    410      0.310          8800.0         4275.996
+rule_visit_drop     1 2025-07..2025-08 1292      0.204    258      0.267          3900.0         3018.576
+rule_visit_drop     2 2025-09..2025-10 1344      0.214    268      0.299          5300.0         3943.452
+rule_visit_drop     3 2025-11..2025-12 1367      0.244    273      0.344          7275.0         5321.873
+rule_visit_drop     4 2026-01..2026-02 1410      0.257    282      0.365          8400.0         5957.447
+2026-12-09 23:47:59,671 | 01_framing | 
+SUMMARY (mean/std across 5 folds)
+                 saving_per_1000_mean  saving_per_1000_std  precision_mean  recall_mean  coverage_mean
+baseline                                                                                              
+no_action                       0.000                0.000             NaN        0.000            0.0
+rule_low_visits              8277.217             1437.513           0.443        0.389            0.2
+rule_visit_drop              4503.469             1156.947           0.317        0.278            0.2
+2026-12-09 23:48:00,943 | 02_leakage | === 1) Single-column AUC (dev only) ===
+2026-12-09 23:48:00,975 | 02_leakage | 
+           column   auc  strength
+exit_survey_score 1.000     1.000
+member_lapse_rate 0.868     0.868
+  visits_last_30d 0.288     0.712
+              age 0.602     0.602
+    tenure_months 0.433     0.567
+  visits_prev_30d 0.447     0.553
+   complaints_90d 0.490     0.510
+        price_sar 0.504     0.504
+2026-12-09 23:48:00,980 | 02_leakage | === 2) exit_survey_score vs lapsed ===
+2026-12-09 23:48:00,980 | 02_leakage | 
+exit_survey_score     0    1    2    3    4    5
+lapsed                                          
+0                  7351    0    0    0    0    0
+1                     0  435  409  404  435  433
+2026-12-09 23:48:00,980 | 02_leakage | الاستنتاج: 0 يظهر فقط عند من جدّد، و1..5 فقط عند من ألغى => يُملأ بعد الإلغاء (غير متاح وقت التنبؤ).
+2026-12-09 23:48:00,980 | 02_leakage | === 3) member_lapse_rate ===
+2026-12-09 23:48:00,992 | 02_leakage | أعضاء لهم صف واحد في Dev: 824 | النسبة = تسمية الصف نفسه في 89.1% منهم
+2026-12-09 23:48:00,995 | 02_leakage | تطابق مع متوسط إلغاء العضو داخل Dev (يشمل الصف الحالي): 53.2%
+2026-12-09 23:48:01,003 | 02_leakage | تشخيص: التطابق مع متوسط إلغاء العضو عبر كل الصفوف (حاضر + مستقبل): 100.0%
+2026-12-09 23:48:01,011 | 02_leakage | AUC للعمود كما هو: 0.868 | AUC للنسخة المشروعة (الماضي فقط، لمن له تاريخ=71% من الصفوف): 0.607
+2026-12-09 23:48:01,011 | 02_leakage | === 4) AUC قبل وبعد الإزالة (انحدار لوجستي، نفس folds) ===
+2026-12-09 23:48:01,519 | 02_leakage | 
+                   stage  mean_auc  std_auc  change_vs_prev
+         both leaks kept    0.9998   0.0003             NaN
+remove exit_survey_score    0.9122   0.0051         -0.0877
+     remove both (clean)    0.7754   0.0127         -0.1367
+2026-12-09 23:48:01,630 | 02_leakage | Saved figures/leakage_audit.png. القرار: نستبعد ['exit_survey_score', 'member_lapse_rate'] من كل ما بعد هذه المرحلة.
+2026-12-09 23:48:02,886 | 03_models | Features (9): ['club', 'plan', 'joined_channel', 'payment_method', 'tenure_months', 'visits_last_30d', 'visits_prev_30d', 'price_sar', 'complaints_90d']
+2026-12-09 23:48:02,886 | 03_models | Policy: top 20% per month AND p >= break-even 0.167
+2026-12-09 23:48:04,312 | 03_models | 
+PER FOLD
+              model  fold    n    AP   AUC  precision  recall  coverage  saving_per_1000
+          no_action     0 2058 0.218 0.500        NaN   0.000     0.000            0.000
+    rule_low_visits     0 2058 0.352 0.696      0.400   0.366     0.199         6972.789
+logistic_regression     0 2058 0.477 0.761      0.478   0.438     0.199         9305.151
+  gradient_boosting     0 2058 0.419 0.711      0.454   0.415     0.199         8576.288
+          no_action     1 1292 0.204 0.500        NaN   0.000     0.000            0.000
+    rule_low_visits     1 1292 0.366 0.703      0.403   0.395     0.200         7082.043
+logistic_regression     1 1292 0.493 0.774      0.457   0.449     0.200         8707.430
+  gradient_boosting     1 1292 0.434 0.746      0.453   0.445     0.200         8591.331
+          no_action     2 1344 0.214 0.500        NaN   0.000     0.000            0.000
+    rule_low_visits     2 1344 0.377 0.723      0.429   0.399     0.199         7849.702
+logistic_regression     2 1344 0.519 0.788      0.507   0.472     0.199        10193.452
+  gradient_boosting     2 1344 0.483 0.765      0.466   0.434     0.199         8965.774
+          no_action     3 1367 0.244 0.500        NaN   0.000     0.000            0.000
+    rule_low_visits     3 1367 0.433 0.733      0.473   0.387     0.200         9162.399
+logistic_regression     3 1367 0.547 0.789      0.571   0.468     0.200        12125.091
+  gradient_boosting     3 1367 0.524 0.781      0.549   0.450     0.200        11466.715
+          no_action     4 1410 0.257 0.500        NaN   0.000     0.000            0.000
+    rule_low_visits     4 1410 0.451 0.727      0.511   0.397     0.200        10319.149
+logistic_regression     4 1410 0.530 0.765      0.528   0.410     0.200        10851.064
+  gradient_boosting     4 1410 0.513 0.756      0.518   0.402     0.200        10531.915
+2026-12-09 23:48:04,320 | 03_models | 
+SUMMARY: mean / std across 5 folds
+                     AP_mean  AP_std  AUC_mean  AUC_std  Brier_mean  saving_per_1000_mean  saving_per_1000_std
+model                                                                                                         
+logistic_regression   0.5131  0.0283    0.7754   0.0127      0.1447            10236.4377            1337.1411
+gradient_boosting     0.4747  0.0466    0.7518   0.0263      0.1517             9626.4046            1305.4930
+rule_low_visits       0.3956  0.0435    0.7165   0.0161         NaN             8277.2166            1437.5130
+no_action             0.2273  0.0224    0.5000   0.0000         NaN                0.0000               0.0000
+2026-12-09 23:48:04,368 | 03_models | Saved 03_* files in artifacts/results (OOF predictions for matched-row comparison).
+2026-12-09 23:48:05,663 | 04_threshold | Validation rows (pooled folds): 7471 | lapse rate 0.227
+2026-12-09 23:48:05,838 | 04_threshold | Calibration logistic_regression  mean predicted 0.212 vs observed 0.227
+2026-12-09 23:48:05,838 | 04_threshold | Calibration gradient_boosting    mean predicted 0.208 vs observed 0.227
+2026-12-09 23:48:05,949 | 04_threshold | === Threshold selection (validation) | break-even p = 0.1667 ===
+2026-12-09 23:48:06,044 | 04_threshold | 
+ threshold  calls  coverage  precision  recall  saving_per_1000  net_saving_sar
+     0.000   1491     0.200      0.506   0.445        10169.321         75975.0
+     0.167   1491     0.200      0.506   0.445        10169.321         75975.0
+     0.200   1491     0.200      0.506   0.445        10169.321         75975.0
+     0.250   1491     0.200      0.506   0.445        10169.321         75975.0
+     0.300   1491     0.200      0.506   0.445        10169.321         75975.0
+     0.350   1410     0.189      0.516   0.429         9878.196         73800.0
+     0.400   1076     0.144      0.564   0.358         8586.535         64150.0
+     0.450    772     0.103      0.606   0.276         6813.010         50900.0
+     0.500    551     0.074      0.662   0.215         5484.540         40975.0
+     0.550    358     0.048      0.682   0.144         3700.977         27650.0
+     0.600    234     0.031      0.714   0.099         2569.937         19200.0
+2026-12-09 23:48:06,044 | 04_threshold | أعلى توفير 10169.3 لكل 1000 عضو، ويتكرر لكل العتبات من 0.0000 إلى 0.30 (قيد السعة 20% هو اللي يحدد القرار).
+2026-12-09 23:48:06,044 | 04_threshold | العتبة المجمّدة = 0.1667 (نقطة التعادل) + سقف 20% شهريًا.
+2026-12-09 23:48:06,151 | 04_threshold | 
+=== Slices (logistic regression, frozen policy) ===
+         slice     value    n  positives  rate  mean_p  recall  precision   FPR  coverage  saving_per_row
+          plan    annual 1915        403 0.210   0.218   0.437      0.455 0.140     0.202           8.734
+          plan   monthly 1892        345 0.182   0.143   0.177      0.492 0.041     0.066           3.198
+          plan quarterly 1863        358 0.192   0.180   0.358      0.500 0.085     0.137           6.871
+          plan   student 1801        589 0.327   0.313   0.662      0.539 0.276     0.402          22.432
+joined_channel       app 1869        472 0.253   0.225   0.439      0.504 0.146     0.220          11.116
+joined_channel corporate 1914        276 0.144   0.137   0.225      0.492 0.039     0.066           3.213
+joined_channel  referral 1895        584 0.308   0.292   0.606      0.524 0.245     0.356          19.116
+joined_channel   walk_in 1793        363 0.202   0.195   0.364      0.473 0.103     0.156           7.153
+          club    WADI-A  819        155 0.189   0.171   0.368      0.523 0.078     0.133           7.112
+          club    WADI-B  933        220 0.236   0.241   0.491      0.460 0.178     0.252          11.066
+          club    WADI-C  780        125 0.160   0.175   0.344      0.422 0.090     0.131           5.000
+          club    WADI-D  756        208 0.275   0.225   0.433      0.566 0.126     0.210          12.599
+          club    WADI-E  797        151 0.189   0.186   0.411      0.517 0.090     0.151           7.905
+          club    WADI-F  832        191 0.230   0.221   0.497      0.490 0.154     0.233          11.298
+          club    WADI-G  819        220 0.269   0.230   0.445      0.497 0.165     0.241          11.935
+          club    WADI-H  798        187 0.234   0.196   0.358      0.519 0.101     0.162           8.553
+          club    WADI-I  937        238 0.254   0.253   0.567      0.549 0.159     0.263          15.048
+2026-12-09 23:48:06,151 | 04_threshold | أضعف شريحة (أقل recall بين الشرائح ذات ≥100 حالة): plan=monthly | recall=0.177 | coverage=0.066 | rate=0.182 | mean_p=0.143
+2026-12-09 23:48:06,157 | 04_threshold | التشخيص (وصفي لا سببي): الشريحة الضعيفة: mean_p=0.143 مقابل rate=0.182 (فرق معايرة 0.040)؛ بقية الصفوف: mean_p=0.236 مقابل rate=0.242
+2026-12-09 23:48:06,157 | 04_threshold | متوسط الزيارات في الشريحة 10.46 مقابل 10.44 لبقية الصفوف
+2026-12-09 23:48:06,342 | 04_threshold | 
+=== أثر التعديل (تفاعل plan×visits) على كل الشرائح ===
+         slice     value    n  positives  recall  saving_per_row  recall_new  saving_per_row_new  recall_change  saving_change
+          plan    annual 1915        403   0.437           8.734       0.449               8.982          0.012          0.248
+          plan   monthly 1892        345   0.177           3.198       0.174               3.145         -0.003         -0.053
+          plan quarterly 1863        358   0.358           6.871       0.352               6.777         -0.006         -0.094
+          plan   student 1801        589   0.662          22.432       0.664              22.571          0.002          0.139
+joined_channel       app 1869        472   0.439          11.116       0.443              11.276          0.004          0.161
+joined_channel corporate 1914        276   0.225           3.213       0.221               3.109         -0.004         -0.104
+joined_channel  referral 1895        584   0.606          19.116       0.606              19.195          0.000          0.079
+joined_channel   walk_in 1793        363   0.364           7.153       0.369               7.264          0.006          0.112
+          club    WADI-A  819        155   0.368           7.112       0.368               7.051          0.000         -0.061
+          club    WADI-B  933        220   0.491          11.066       0.491              11.120          0.000          0.054
+          club    WADI-C  780        125   0.344           5.000       0.352               5.160          0.008          0.160
+          club    WADI-D  756        208   0.433          12.599       0.447              13.029          0.014          0.430
+          club    WADI-E  797        151   0.411           7.905       0.417               8.124          0.007          0.220
+          club    WADI-F  832        191   0.497          11.298       0.492              11.148         -0.005         -0.150
+          club    WADI-G  819        220   0.445          11.935       0.436              11.630         -0.009         -0.305
+          club    WADI-H  798        187   0.358           8.553       0.364               8.772          0.005          0.219
+          club    WADI-I  937        238   0.567          15.048       0.567              15.075          0.000          0.027
+2026-12-09 23:48:06,342 | 04_threshold | إجمالي: قبل AP=0.5068 AUC=0.7735 saving/1000=10169.3 | بعد AP=0.5070 AUC=0.7734 saving/1000=10229.6
+2026-12-09 23:48:06,342 | 04_threshold | أكبر انخفاض recall في أي شريحة: -0.009 | أكبر ارتفاع: 0.014 | شرائح تحسّنت 8 من 17
+2026-12-09 23:48:06,342 | 04_threshold | Saved figures: precision_recall.png, calibration.png, threshold_saving.png
+2026-12-09 23:48:07,729 | 05_comparison | Matched validation rows: 7471 | members: 2534
+2026-12-09 23:48:07,745 | 05_comparison | rule_low_visits        mean saving per row = 8.202 SAR (= 8202 per 1000)
+2026-12-09 23:48:07,745 | 05_comparison | logistic_regression    mean saving per row = 10.169 SAR (= 10169 per 1000)
+2026-12-09 23:48:07,745 | 05_comparison | gradient_boosting      mean saving per row = 9.547 SAR (= 9547 per 1000)
+2026-12-09 23:48:07,745 | 05_comparison | logistic_interaction   mean saving per row = 10.230 SAR (= 10230 per 1000)
+2026-12-09 23:48:07,793 | 05_comparison | === قاعدة القرار (محددة مسبقًا): نتبنّى المنافس فقط إذا الحد الأدنى لفاصل الثقة 95% > 2.00 ريال لكل عضوية ===
+2026-12-09 23:48:08,080 | 05_comparison | 
+          challenger            champion  diff_per_row  ci_low  ci_high  diff_per_1000  min_effect                         decision
+   gradient_boosting logistic_regression        -0.622  -1.127   -0.128       -622.407         2.0                        لا نتبنّى
+logistic_interaction logistic_regression         0.060  -0.079    0.202         60.233         2.0                      لا فرق مؤكد
+ logistic_regression     rule_low_visits         1.968   1.216    2.723       1967.608         2.0 فرق حقيقي لكن أقل من الحد الأدنى
+2026-12-09 23:48:09,142 | 06_final_test | Final train rows=8787 (2025-01..2026-01) | TEST rows=2533 (2026-03..2026-06)
+2026-12-09 23:48:09,142 | 06_final_test | Frozen policy: logistic regression (C=0.1), top 20% per month, p >= 0.1667
+2026-12-09 23:48:09,253 | 06_final_test | 
+TEST RESULTS
+              model    n  calls  coverage  precision  recall  net_saving_sar  saving_per_1000    AP   AUC
+logistic_regression 2533    505     0.199      0.576   0.385         31025.0        12248.322 0.549 0.756
+    rule_low_visits 2533    505     0.199      0.501   0.335         25325.0         9998.026   NaN 0.717
+          no_action 2533      0     0.000        NaN   0.000             0.0            0.000   NaN 0.500
+2026-12-09 23:48:09,253 | 06_final_test | Test base rate=0.298 | Brier=0.1804 | mean predicted=0.225
+2026-12-09 23:48:09,316 | 06_final_test | Test: logistic minus rule = 2.250 SAR/row (95% CI 0.851 to 3.666); predefined min effect = 2.00
+2026-12-09 23:48:09,339 | 06_final_test | 
+TEST SLICES
+         slice     value   n  positives  rate  mean_p  recall  precision  saving_per_row
+          plan    annual 629        195 0.310   0.236   0.379      0.565          12.440
+          plan   monthly 598        183 0.306   0.166   0.175      0.542           5.560
+          plan quarterly 664        147 0.221   0.173   0.299      0.579           7.078
+          plan   student 642        230 0.358   0.322   0.613      0.590          23.637
+joined_channel       app 617        184 0.298   0.250   0.418      0.546          13.006
+joined_channel corporate 590        115 0.195   0.144   0.148      0.486           2.839
+joined_channel  referral 670        253 0.378   0.298   0.557      0.613          22.985
+joined_channel   walk_in 656        203 0.309   0.199   0.276      0.566           9.032
+2026-12-09 23:48:09,348 | 06_final_test | Test block opened once. Do not tune anything after this point.
