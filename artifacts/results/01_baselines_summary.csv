@@ -1,0 +1,4 @@
+baseline,saving_per_1000_mean,saving_per_1000_std,precision_mean,recall_mean,coverage_mean
+no_action,0.0,0.0,,0.0,0.0
+rule_low_visits,8277.217,1437.513,0.443,0.389,0.2
+rule_visit_drop,4503.469,1156.947,0.317,0.278,0.2

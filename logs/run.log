@@ -1,0 +1,30 @@
+2026-12-09 10:44:16,357 | 01_framing | === FRAMING ===
+2026-12-09 10:44:16,357 | 01_framing | Decision: أي أعضاء تنتهي عضويتهم الشهر القادم نتصل بهم (محدود بـ 20% منهم).
+2026-12-09 10:44:16,357 | 01_framing | Target: lapsed | Unit: عضوية واحدة (member_id + period_end) | Moment: بداية الشهر السابق لـ period_end
+2026-12-09 10:44:16,361 | 01_framing | Excluded: ids=['row_id', 'member_id'], leakage=['exit_survey_score', 'member_lapse_rate']
+2026-12-09 10:44:16,361 | 01_framing | Rows total=12000 dev=9467 test=2533 (test لم يُفتح)
+2026-12-09 10:44:16,361 | 01_framing | Break-even prob = call/(success*lapse) = 0.167
+2026-12-09 10:44:16,519 | 01_framing | 
+       baseline  fold       val_months    n  base_rate  calls  precision  net_saving_sar  saving_per_1000
+      no_action     0 2025-04..2025-06 2058      0.218      0        NaN             0.0            0.000
+      no_action     1 2025-07..2025-08 1292      0.204      0        NaN             0.0            0.000
+      no_action     2 2025-09..2025-10 1344      0.214      0        NaN             0.0            0.000
+      no_action     3 2025-11..2025-12 1367      0.244      0        NaN             0.0            0.000
+      no_action     4 2026-01..2026-02 1410      0.257      0        NaN             0.0            0.000
+rule_low_visits     0 2025-04..2025-06 2058      0.218    410      0.400         14350.0         6972.789
+rule_low_visits     1 2025-07..2025-08 1292      0.204    258      0.403          9150.0         7082.043
+rule_low_visits     2 2025-09..2025-10 1344      0.214    268      0.429         10550.0         7849.702
+rule_low_visits     3 2025-11..2025-12 1367      0.244    273      0.473         12525.0         9162.399
+rule_low_visits     4 2026-01..2026-02 1410      0.257    282      0.511         14550.0        10319.149
+rule_visit_drop     0 2025-04..2025-06 2058      0.218    410      0.310          8800.0         4275.996
+rule_visit_drop     1 2025-07..2025-08 1292      0.204    258      0.267          3900.0         3018.576
+rule_visit_drop     2 2025-09..2025-10 1344      0.214    268      0.299          5300.0         3943.452
+rule_visit_drop     3 2025-11..2025-12 1367      0.244    273      0.344          7275.0         5321.873
+rule_visit_drop     4 2026-01..2026-02 1410      0.257    282      0.365          8400.0         5957.447
+2026-12-09 10:44:16,533 | 01_framing | 
+SUMMARY (mean/std across 5 folds)
+                 saving_per_1000_mean  saving_per_1000_std  precision_mean  recall_mean  coverage_mean
+baseline                                                                                              
+no_action                       0.000                0.000             NaN        0.000            0.0
+rule_low_visits              8277.217             1437.513           0.443        0.389            0.2
+rule_visit_drop              4503.469             1156.947           0.317        0.278            0.2

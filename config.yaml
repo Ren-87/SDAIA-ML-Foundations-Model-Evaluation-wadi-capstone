@@ -1,0 +1,28 @@
+# كل الإعدادات هنا. غيّر القيم من هذا الملف فقط.
+seed: 42
+data_path: data/raw/wadi_renewals.csv
+target: lapsed
+time_col: period_end
+id_col: member_id
+
+# أعمدة لا تدخل النموذج أبدًا
+drop_cols:
+  - row_id
+  - member_id
+# تسرّب (يُشرح في 02_leakage_audit.py)
+leakage_cols:
+  - exit_survey_score
+  - member_lapse_rate
+
+split:
+  test_start: "2026-03-01"   # كل ما قبله = Dev (تدريب + تحقق)، وما بعده = Test (يُفتح مرة واحدة)
+  n_folds: 5                 # تحقق زمني متدرّج (expanding window)
+
+costs:
+  call: 25
+  lapse: 600
+  success_rate: 0.25
+  capacity: 0.20             # نسبة العضويات المنتهية الشهر اللي نقدر نتصل بها
+
+# يُحدَّد قبل أي تجربة (بند المقارنة مع فاصل الثقة)
+min_worthwhile_effect_sar_per_1000: 500
