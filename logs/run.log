@@ -157,3 +157,14 @@ joined_channel   walk_in 1793        363   0.364           7.153       0.369    
 2026-12-09 23:02:39,133 | 04_threshold | إجمالي: قبل AP=0.5068 AUC=0.7735 saving/1000=10169.3 | بعد AP=0.5070 AUC=0.7734 saving/1000=10229.6
 2026-12-09 23:02:39,135 | 04_threshold | أكبر انخفاض recall في أي شريحة: -0.009 | أكبر ارتفاع: 0.014 | شرائح تحسّنت 8 من 17
 2026-12-09 23:02:39,135 | 04_threshold | Saved figures: precision_recall.png, calibration.png, threshold_saving.png
+2026-12-09 23:17:26,765 | 05_comparison | Matched validation rows: 7471 | members: 2534
+2026-12-09 23:17:26,787 | 05_comparison | rule_low_visits        mean saving per row = 8.202 SAR (= 8202 per 1000)
+2026-12-09 23:17:26,787 | 05_comparison | logistic_regression    mean saving per row = 10.169 SAR (= 10169 per 1000)
+2026-12-09 23:17:26,787 | 05_comparison | gradient_boosting      mean saving per row = 9.547 SAR (= 9547 per 1000)
+2026-12-09 23:17:26,787 | 05_comparison | logistic_interaction   mean saving per row = 10.230 SAR (= 10230 per 1000)
+2026-12-09 23:17:26,892 | 05_comparison | === قاعدة القرار (محددة مسبقًا): نتبنّى المنافس فقط إذا الحد الأدنى لفاصل الثقة 95% > 2.00 ريال لكل عضوية ===
+2026-12-09 23:17:27,233 | 05_comparison | 
+          challenger            champion  diff_per_row  ci_low  ci_high  diff_per_1000  min_effect                         decision
+   gradient_boosting logistic_regression        -0.622  -1.127   -0.128       -622.407         2.0                        لا نتبنّى
+logistic_interaction logistic_regression         0.060  -0.079    0.202         60.233         2.0                      لا فرق مؤكد
+ logistic_regression     rule_low_visits         1.968   1.216    2.723       1967.608         2.0 فرق حقيقي لكن أقل من الحد الأدنى

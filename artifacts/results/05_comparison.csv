@@ -1,0 +1,4 @@
+challenger,champion,diff_per_row,ci_low,ci_high,diff_per_1000,min_effect,decision
+gradient_boosting,logistic_regression,-0.6224066390041494,-1.126583437037743,-0.12755481106457559,-622.4066390041494,2.0,لا نتبنّى
+logistic_interaction,logistic_regression,0.06023290054878865,-0.07868522492269439,0.20150702512379842,60.23290054878865,2.0,لا فرق مؤكد
+logistic_regression,rule_low_visits,1.9676080845937625,1.2156522558069682,2.723238875850177,1967.6080845937624,2.0,فرق حقيقي لكن أقل من الحد الأدنى
