@@ -206,3 +206,9 @@ src/06_final_test.py   the only script that evaluates on Test
 notebooks/exploratory_analysis.ipynb
 figures/  artifacts/results/  logs/
 ```
+## Course and resources
+
+- [SDAIA Academy](https://github.com/SDAIAAcademy)
+- [Course resources (AE-201)](https://github.com/SDAIAAcademy/ae-201)
+
+This project is the capstone of the SDAIA Academy AE-201 course, *Machine Learning Foundations and Model Evaluation*.
